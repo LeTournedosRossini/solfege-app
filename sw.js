@@ -1,10 +1,10 @@
 // Service worker de l'application Solfège. Le numéro de version et la liste des fichiers sont ajoutés par tools/build-app.mjs.
 //  - le code, la feuille de style, les polices et l'icône sont pré-chargés : l'application s'ouvre sans réseau ;
 //  - les SoundFonts (hébergées sur GitHub) sont gardées dans un cache à part, conservé d'une version à l'autre : après le premier ▶, le son riche marche aussi hors-ligne.
-const VERSION = '26056303';
+const VERSION = '9e70baf9';
 const CACHE = `solfege-${VERSION}`;
 const SONS = 'solfege-sons';
-const PRECACHE = ["./","./index.html","./main.js?v=26056303","./app.css?v=26056303","./manifest.json","./icon.svg","./fonts/Inter-Variable-latin.woff2","./fonts/Fraunces-wght-normal.woff2","./fonts/Fraunces-wght-italic.woff2","./chunks/chant-WTW7U6XL.js","./chunks/chunk-FUKKZXJD.js","./chunks/chunk-IGARKBRQ.js","./chunks/chunk-IZUYVIPG.js","./chunks/chunk-LGOCV7H4.js","./chunks/chunk-NW6M44EB.js","./chunks/chunk-RKB76XJI.js","./chunks/chunk-S7SXRT7E.js","./chunks/chunk-SI2G56KI.js","./chunks/chunk-SJCM2YVB.js","./chunks/chunk-SY3KFPXI.js","./chunks/chunk-VAF2JZIH.js","./chunks/chunk-WL5TCO2S.js","./chunks/chunk-XPMNKDFC.js","./chunks/chunk-Y7VIYMBP.js","./chunks/chunk-YJQ6NHC5.js","./chunks/controle-A4HUBPSY.js","./chunks/dictee-CSQJ76WX.js","./chunks/donnees-RE32J5V5.js","./chunks/editeur-phrase-IFAWLETA.js","./chunks/grid-dom-ABSQ5JWI.js","./chunks/jeux-IYCZT2AT.js","./chunks/lecon-QZRTLCPA.js","./chunks/oreille-Z4M6JVWE.js","./chunks/outils-3P7HPLY3.js","./chunks/player-S2NCBAPZ.js","./chunks/progression-2VNG6AON.js","./chunks/sound-ABYNXUDR.js"];
+const PRECACHE = ["./","./index.html","./main.js?v=9e70baf9","./app.css?v=9e70baf9","./manifest.json","./icon.svg","./fonts/Inter-Variable-latin.woff2","./fonts/Fraunces-wght-normal.woff2","./fonts/Fraunces-wght-italic.woff2","./chunks/chant-WPCPOEK7.js","./chunks/chunk-BV3CVE6Z.js","./chunks/chunk-FQJHJAIO.js","./chunks/chunk-FUKKZXJD.js","./chunks/chunk-IGARKBRQ.js","./chunks/chunk-IZUYVIPG.js","./chunks/chunk-LGOCV7H4.js","./chunks/chunk-NW6M44EB.js","./chunks/chunk-OTSVKPX5.js","./chunks/chunk-S7SXRT7E.js","./chunks/chunk-SJCM2YVB.js","./chunks/chunk-VAF2JZIH.js","./chunks/chunk-WL5TCO2S.js","./chunks/chunk-XPMNKDFC.js","./chunks/chunk-Y7VIYMBP.js","./chunks/chunk-YJQ6NHC5.js","./chunks/controle-FE2JVQR6.js","./chunks/dictee-JY25B2VS.js","./chunks/donnees-5NTHQV5B.js","./chunks/editeur-phrase-IFAWLETA.js","./chunks/grid-dom-ABSQ5JWI.js","./chunks/jeux-EZONGH2X.js","./chunks/lecon-AMAXW55T.js","./chunks/oreille-AG4ZWQ45.js","./chunks/outils-3P7HPLY3.js","./chunks/player-CN5N6XBC.js","./chunks/progression-URUYCXZ4.js","./chunks/sound-ABYNXUDR.js"];
 
 self.addEventListener('install', (event) => {
   // `cache: 'reload'` : chaque fichier est demandé au serveur, jamais lu dans le cache HTTP du navigateur (sinon une nouvelle version pourrait se retrouver avec d'anciens fichiers)
@@ -28,5 +28,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.origin !== location.origin) return;
+  if (url.pathname.includes('/api/')) return;   // mode portail : les réponses du serveur de l'école ne sont jamais mises en cache
   event.respondWith(caches.match(req, { ignoreSearch: false }).then((hit) => hit || caches.match(req, { ignoreSearch: true })).then((hit) => hit || fetch(req)).catch(() => (req.mode === 'navigate' ? caches.match('./index.html') : Response.error())));
 });
